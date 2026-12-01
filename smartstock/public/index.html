@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartStock | Gestão de Estoque</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9ecee;--card:#fff;--ink:#1c262e;--mut:#5d6b76;--line:#cfd6db;--side:#1c262e;--acc:#f0b400;--acc-ink:#1c1500;--ok:#2f7d4f;--bad:#b3362b;--hd:'Barlow Condensed','Arial Narrow',sans-serif}
+[data-theme=dark]{--bg:#12181d;--card:#1b242b;--ink:#e6ebee;--mut:#97a5af;--line:#2c3841;--side:#0d1115}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 Barlow,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{font-family:var(--hd);margin:0;letter-spacing:.01em}h1{font-size:34px}h2{font-size:22px}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:4px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}.btn.del{color:var(--bad)}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+label{display:block;font-weight:500;font-size:13px;color:var(--mut);margin-bottom:10px}label input,label select,label textarea{margin-top:4px;color:var(--ink)}
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+#login .art{background:var(--side);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between;background-image:repeating-linear-gradient(90deg,#ffffff0d 0 1px,transparent 1px 64px)}
+#login .art h1{font-size:64px;line-height:.95;max-width:420px}#login .art p{color:#aab6bf;max-width:380px}
+#login form{align-self:center;max-width:360px;width:100%;margin:auto;padding:24px}
+.logo{font-family:var(--hd);font-size:26px;font-weight:700}.logo b{background:var(--acc);color:var(--acc-ink);padding:0 6px;border-radius:3px;margin-right:6px}
+#app{display:none;min-height:100vh;grid-template-columns:230px 1fr}
+aside{background:var(--side);color:#cdd6dc;padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+aside .logo{color:#fff;padding:0 8px 18px}
+aside a{padding:9px 12px;border-radius:4px;color:inherit;text-decoration:none;border-left:3px solid transparent}
+aside a:hover{background:#ffffff12}aside a.on{background:#ffffff14;border-left-color:var(--acc);color:#fff}
+aside .sp{flex:1}
+main{padding:28px 34px;max-width:1200px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px}
+.kpi small{color:var(--mut)}.kpi b{display:block;font:700 40px var(--hd)}.kpi.warn{border-left:5px solid var(--acc)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--mut);font-size:13px}
+td.n,th.n{text-align:right}.wrap{overflow-x:auto}
+.tag{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;font-weight:600}
+.t-e{background:#2f7d4f22;color:var(--ok)}.t-s{background:#b3362b22;color:var(--bad)}.t-l{background:var(--acc);color:var(--acc-ink)}
+.bar{display:grid;grid-template-columns:110px 1fr 50px;gap:10px;align-items:center;margin:9px 0}.bar i{display:block;height:14px;background:var(--acc);border-radius:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.row>*{flex:1;min-width:150px}.row .btn{flex:0 0 auto}
+.empty{color:var(--mut);padding:18px 4px}
+dialog{border:1px solid var(--line);border-radius:6px;padding:24px;width:min(460px,92vw);background:var(--card);color:var(--ink)}dialog::backdrop{background:#0008}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:4px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:none}#toast.err{background:var(--bad);color:#fff}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:50vh;overflow:auto;margin-bottom:14px}
+.msg{padding:10px 14px;border-radius:4px;max-width:80%}.msg.u{align-self:flex-end;background:var(--acc);color:var(--acc-ink)}.msg.b{background:var(--bg)}.msg small{display:block;color:var(--mut);margin-top:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+@media(max-width:820px){#login{grid-template-columns:1fr}#login .art{display:none}#app{grid-template-columns:1fr}
+aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px}aside .logo{width:100%;padding:0 4px 6px}aside .sp{display:none}main{padding:18px 14px}.two{grid-template-columns:1fr}}
+@media print{aside,.top .btn,.noprint{display:none!important}#app{display:block}body{background:#fff}}
+</style></head><body>
+<section id="login"><div class="art"><div class="logo"><b>S</b>SmartStock</div>
+<div><h1>Seu estoque, contado de verdade.</h1><p>Entradas, saídas e alertas de reposição no mesmo lugar, sem planilhas paralelas.</p></div><small>Gestão inteligente de estoque</small></div>
+<form id="fLogin"><h2>Entrar</h2><p style="color:var(--mut)">Acesso demonstrativo já preenchido.</p>
+<label>E-mail<input id="lEmail" type="email" value="admin@smartstock.com" required></label>
+<label>Senha<div style="display:flex;gap:6px"><input id="lSenha" type="password" value="123456" required><button type="button" class="btn" id="verSenha">Mostrar</button></div></label>
+<button class="btn pri" style="width:100%">Entrar na plataforma</button><p id="lErr" style="color:var(--bad)"></p></form></section>
+
+<div id="app"><aside><div class="logo"><b>S</b>SmartStock</div>
+<a href="#/dashboard">Dashboard</a><a href="#/produtos">Produtos</a><a href="#/movimentacoes">Movimentações</a><a href="#/relatorios">Relatórios</a><a href="#/ia">Assistente IA</a><a href="#/config">Configurações</a>
+<span class="sp"></span><a href="/api-docs" target="_blank">Swagger</a><a href="#" id="sair">Sair</a></aside><main id="view"></main></div>
+
+<dialog id="dlg"><form id="fProd"><h2 id="dTit"></h2><br><input type="hidden" id="pId">
+<label>Nome<input id="pNome" required maxlength="120"></label>
+<div class="two"><label>Categoria<input id="pCat" list="cats" required></label><label>Preço (R$)<input id="pPreco" type="number" min="0" step="0.01" required></label></div>
+<datalist id="cats"></datalist>
+<label>Descrição<textarea id="pDesc" rows="2"></textarea></label>
+<div class="two"><label id="lQtd">Quantidade inicial<input id="pQtd" type="number" min="0" value="0"></label><label>Estoque mínimo<input id="pMin" type="number" min="0" value="0"></label></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="dCancel">Cancelar</button><button class="btn pri">Salvar produto</button></div></form></dialog>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),V=$('#view');
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dt=v=>new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+async function api(p,o={}){const r=await fetch('/api'+p,{method:o.method||'GET',headers:{'Content-Type':'application/json'},body:o.body?JSON.stringify(o.body):undefined});
+ if(r.status===204)return null;const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||'Falha na requisição');return j}
+function toast(m,err){const t=$('#toast');t.textContent=m;t.className='on'+(err?' err':'');clearTimeout(t.h);t.h=setTimeout(()=>t.className='',3200)}
+const cfg=()=>JSON.parse(localStorage.getItem('ss-cfg')||'{"empresa":"Minha Empresa","tema":"light"}');
+const applyTheme=()=>document.documentElement.dataset.theme=cfg().tema;applyTheme();
+const tipoTag=t=>`<span class="tag ${t==='ENTRADA'?'t-e':'t-s'}">${t==='ENTRADA'?'Entrada':'Saída'}</span>`;
+
+// login
+$('#verSenha').onclick=()=>{const i=$('#lSenha');i.type=i.type==='password'?'text':'password';$('#verSenha').textContent=i.type==='password'?'Mostrar':'Ocultar'};
+$('#fLogin').onsubmit=async e=>{e.preventDefault();try{const u=await api('/auth/login',{method:'POST',body:{email:$('#lEmail').value,senha:$('#lSenha').value}});sessionStorage.setItem('ss-user',u.nome);boot()}catch(x){$('#lErr').textContent=x.message}};
+$('#sair').onclick=e=>{e.preventDefault();sessionStorage.removeItem('ss-user');boot()};
+function boot(){const on=!!sessionStorage.getItem('ss-user');$('#login').style.display=on?'none':'grid';$('#app').style.display=on?'grid':'none';if(on)route()}
+
+// rotas
+const pages={dashboard:pgDash,produtos:pgProd,movimentacoes:pgMov,relatorios:pgRel,ia:pgIA,config:pgCfg};
+async function route(){const k=(location.hash.split('/')[1]||'dashboard');const f=pages[k]||pgDash;
+ document.querySelectorAll('aside a[href^="#/"]').forEach(a=>a.classList.toggle('on',a.hash==='#/'+k));
+ try{await f()}catch(x){V.innerHTML=`<div class="card"><h2>Não foi possível carregar</h2><p>${esc(x.message)}. Confira se a API e o PostgreSQL estão rodando.</p><button class="btn" onclick="route()">Tentar de novo</button></div>`}}
+addEventListener('hashchange',()=>sessionStorage.getItem('ss-user')&&route());
+const head=(t,s,extra='')=>`<div class="top"><div><h1>${t}</h1><span style="color:var(--mut)">${s}</span></div><div>${extra}</div></div>`;
+
+async function pgDash(){const d=await api('/dashboard');
+ const max=Math.max(1,...d.por_categoria.map(c=>c.quantidade));
+ V.innerHTML=head('Dashboard',esc(cfg().empresa)+' · visão geral do estoque',`<button class="btn" onclick="route()">Atualizar</button>`)+`
+ <div class="grid g4"><div class="card kpi"><small>Produtos cadastrados</small><b>${d.total_produtos}</b></div>
+ <div class="card kpi"><small>Unidades em estoque</small><b>${d.quantidade_total}</b></div>
+ <div class="card kpi"><small>Valor em estoque</small><b>${brl(d.valor_total)}</b></div>
+ <div class="card kpi ${d.produtos_estoque_baixo.length?'warn':''}"><small>Abaixo do mínimo</small><b>${d.produtos_estoque_baixo.length}</b></div></div><br>
+ <div class="grid g2"><div class="card"><h2>Unidades por categoria</h2>${d.por_categoria.map(c=>`<div class="bar"><span>${esc(c.categoria)}</span><i style="width:${c.quantidade/max*100}%"></i><b>${c.quantidade}</b></div>`).join('')||'<p class="empty">Sem produtos.</p>'}</div>
+ <div class="card"><h2>Alertas de reposição</h2>${d.produtos_estoque_baixo.map(p=>`<p><span class="tag t-l">Repor</span> ${esc(p.nome)} — ${p.quantidade} de ${p.estoque_minimo} <a href="#/movimentacoes" style="float:right">Dar entrada</a></p>`).join('')||'<p class="empty">Tudo acima do mínimo.</p>'}</div></div><br>
+ <div class="card"><h2>Últimas movimentações</h2><div class="wrap"><table><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class="n">Qtd</th></tr>${d.ultimas_movimentacoes.map(m=>`<tr><td>${dt(m.data)}</td><td>${esc(m.produto_nome)}</td><td>${tipoTag(m.tipo)}</td><td class="n">${m.quantidade}</td></tr>`).join('')||'<tr><td colspan=4 class="empty">Nenhuma movimentação ainda.</td></tr>'}</table></div></div>`}
+
+let fq='',fc='';
+async function pgProd(){const [r,cats]=await Promise.all([api(`/produtos?q=${encodeURIComponent(fq)}&categoria=${encodeURIComponent(fc)}&limit=200`),api('/produtos/categorias')]);
+ $('#cats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+ V.innerHTML=head('Produtos',r.total+' encontrados',`<button class="btn pri" id="novo">Novo produto</button>`)+`
+ <div class="row noprint"><input id="busca" placeholder="Buscar por nome ou categoria" value="${esc(fq)}"><select id="fcat"><option value="">Todas as categorias</option>${cats.map(c=>`<option ${c===fc?'selected':''}>${esc(c)}</option>`).join('')}</select><button class="btn" id="limpa">Limpar filtros</button></div>
+ <div class="card wrap"><table><tr><th>Produto</th><th>Categoria</th><th class="n">Qtd</th><th class="n">Mínimo</th><th class="n">Preço</th><th>Cadastro</th><th></th></tr>
+ ${r.data.map(p=>`<tr><td><b>${esc(p.nome)}</b><br><small style="color:var(--mut)">${esc(p.descricao||'')}</small></td><td>${esc(p.categoria)}</td><td class="n">${p.quantidade} ${p.quantidade<=p.estoque_minimo?'<span class="tag t-l">Baixo</span>':''}</td><td class="n">${p.estoque_minimo}</td><td class="n">${brl(p.preco)}</td><td>${dt(p.data_cadastro).split(',')[0]}</td>
+ <td style="white-space:nowrap"><button class="btn" data-ed="${p.id}">Editar</button> <button class="btn del" data-rm="${p.id}">Excluir</button></td></tr>`).join('')||'<tr><td colspan=7 class="empty">Nenhum produto encontrado. Cadastre o primeiro em “Novo produto”.</td></tr>'}</table></div>`;
+ let h;$('#busca').oninput=e=>{clearTimeout(h);h=setTimeout(()=>{fq=e.target.value;pgProd().then(()=>{const b=$('#busca');b.focus();b.setSelectionRange(99,99)})},300)};
+ $('#fcat').onchange=e=>{fc=e.target.value;pgProd()};$('#limpa').onclick=()=>{fq=fc='';pgProd()};
+ $('#novo').onclick=()=>abrir();
+ V.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>abrir(r.data.find(p=>p.id==b.dataset.ed)));
+ V.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir este produto e o histórico dele?'))return;try{await api('/produtos/'+b.dataset.rm,{method:'DELETE'});toast('Produto excluído');pgProd()}catch(x){toast(x.message,1)}})}
+function abrir(p){$('#dTit').textContent=p?'Editar produto':'Novo produto';$('#pId').value=p?.id||'';$('#pNome').value=p?.nome||'';$('#pCat').value=p?.categoria||'';$('#pPreco').value=p?.preco||'';
+ $('#pDesc').value=p?.descricao||'';$('#pQtd').value=p?.quantidade??0;$('#pMin').value=p?.estoque_minimo??0;$('#lQtd').style.display=p?'none':'block';$('#dlg').showModal()}
+$('#dCancel').onclick=()=>$('#dlg').close();
+$('#fProd').onsubmit=async e=>{e.preventDefault();const id=$('#pId').value;
+ const b={nome:$('#pNome').value,categoria:$('#pCat').value,preco:+$('#pPreco').value,descricao:$('#pDesc').value,estoque_minimo:+$('#pMin').value};if(!id)b.quantidade=+$('#pQtd').value;
+ try{await api(id?'/produtos/'+id:'/produtos',{method:id?'PUT':'POST',body:b});$('#dlg').close();toast(id?'Produto atualizado':'Produto cadastrado');pgProd()}catch(x){toast(x.message,1)}};
+
+let ft='';
+async function pgMov(){const [ps,ms]=await Promise.all([api('/produtos?limit=200'),api('/movimentacoes?tipo='+ft)]);
+ V.innerHTML=head('Movimentações','Entradas e saídas atualizam o saldo na hora')+`<div class="card noprint"><h2>Registrar movimentação</h2><br><form id="fMov"><div class="row">
+ <label style="margin:0">Produto<select id="mProd" required><option value="">Selecione</option>${ps.data.map(p=>`<option value="${p.id}">${esc(p.nome)} (${p.quantidade} un.)</option>`).join('')}</select></label>
+ <label style="margin:0">Tipo<select id="mTipo"><option value="ENTRADA">Entrada</option><option value="SAIDA">Saída</option></select></label>
+ <label style="margin:0">Quantidade<input id="mQtd" type="number" min="1" required></label>
+ <label style="margin:0">Observação<input id="mObs" placeholder="Opcional"></label><button class="btn pri" style="align-self:end">Registrar movimentação</button></div></form></div><br>
+ <div class="top" style="margin:0 0 8px"><h2>Histórico</h2><select id="mf" style="width:auto"><option value="">Todas</option><option value="ENTRADA" ${ft==='ENTRADA'?'selected':''}>Entradas</option><option value="SAIDA" ${ft==='SAIDA'?'selected':''}>Saídas</option></select></div>
+ <div class="card wrap"><table><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class="n">Qtd</th><th>Observação</th></tr>${ms.map(m=>`<tr><td>${dt(m.data)}</td><td>${esc(m.produto_nome)}</td><td>${tipoTag(m.tipo)}</td><td class="n">${m.quantidade}</td><td>${esc(m.observacao||'—')}</td></tr>`).join('')||'<tr><td colspan=5 class="empty">Nada registrado neste filtro.</td></tr>'}</table></div>`;
+ $('#mf').onchange=e=>{ft=e.target.value;pgMov()};
+ $('#fMov').onsubmit=async e=>{e.preventDefault();try{const r=await api('/movimentacoes',{method:'POST',body:{produto_id:+$('#mProd').value,tipo:$('#mTipo').value,quantidade:+$('#mQtd').value,observacao:$('#mObs').value}});toast('Registrado. Saldo atual: '+r.saldo_atual);pgMov()}catch(x){toast(x.message,1)}}}
+
+async function pgRel(){const [r,d]=await Promise.all([api('/relatorios/resumo'),api('/dashboard')]);
+ V.innerHTML=head('Relatórios','Resumo do estoque por categoria · '+new Date().toLocaleDateString('pt-BR'),`<button class="btn" id="csv">Exportar CSV</button> <button class="btn pri" onclick="print()">Imprimir</button>`)+`
+ <div class="grid g4"><div class="card kpi"><small>Produtos</small><b>${d.total_produtos}</b></div><div class="card kpi"><small>Unidades</small><b>${d.quantidade_total}</b></div><div class="card kpi"><small>Valor total</small><b>${brl(d.valor_total)}</b></div></div><br>
+ <div class="card wrap"><table><tr><th>Categoria</th><th class="n">Produtos</th><th class="n">Unidades</th><th class="n">Valor</th><th class="n">Em alerta</th></tr>${r.map(c=>`<tr><td>${esc(c.categoria)}</td><td class="n">${c.produtos}</td><td class="n">${c.quantidade}</td><td class="n">${brl(c.valor)}</td><td class="n">${c.em_alerta}</td></tr>`).join('')||'<tr><td colspan=5 class="empty">Sem dados.</td></tr>'}</table></div>`;
+ $('#csv').onclick=()=>{const l=['Categoria;Produtos;Unidades;Valor;Em alerta',...r.map(c=>[c.categoria,c.produtos,c.quantidade,c.valor,c.em_alerta].join(';'))];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+l.join('\n')],{type:'text/csv'}));a.download='relatorio-estoque.csv';a.click()}}
+
+async function pgIA(){V.innerHTML=head('Assistente IA','Pergunte sobre o estoque em linguagem natural')+`<div class="card"><div class="chat" id="chat"><div class="msg b">Olá! Posso dizer o que precisa de reposição, o valor do estoque, as últimas movimentações ou o saldo de um produto.</div></div>
+ <div class="chips">${['Quais produtos estão com estoque baixo?','Qual o valor total do estoque?','Quais foram as últimas movimentações?','Quantos produtos temos?'].map(s=>`<button class="btn" data-s="${s}">${s}</button>`).join('')}</div>
+ <form id="fIA" class="row" style="margin:0"><input id="iaQ" placeholder="Ex.: quantos parafusos temos?" autocomplete="off"><button class="btn pri">Perguntar</button></form></div>`;
+ const add=(t,c,o)=>{const m=document.createElement('div');m.className='msg '+c;m.textContent=t;if(o){const s=document.createElement('small');s.textContent=o==='n8n'?'via N8N':'consulta direta ao banco';m.append(s)}$('#chat').append(m);$('#chat').scrollTop=1e9};
+ const ask=async q=>{if(!q.trim())return;add(q,'u');$('#iaQ').value='';try{const r=await api('/ia/perguntar',{method:'POST',body:{pergunta:q}});add(r.resposta,'b',r.origem)}catch(x){add(x.message,'b')}};
+ $('#fIA').onsubmit=e=>{e.preventDefault();ask($('#iaQ').value)};V.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>ask(b.dataset.s))}
+
+async function pgCfg(){const c=cfg();let ok='indisponível';try{await api('/dashboard');ok='conectada'}catch{}
+ V.innerHTML=head('Configurações','Preferências deste navegador')+`<div class="grid g2"><div class="card"><h2>Empresa e aparência</h2><br><form id="fCfg"><label>Nome da empresa<input id="cEmp" value="${esc(c.empresa)}" required></label>
+ <label>Tema<select id="cTema"><option value="light" ${c.tema==='light'?'selected':''}>Claro</option><option value="dark" ${c.tema==='dark'?'selected':''}>Escuro</option></select></label><button class="btn pri">Salvar configurações</button></form></div>
+ <div class="card"><h2>Sistema</h2><p>Usuário: <b>${esc(sessionStorage.getItem('ss-user'))}</b></p><p>API e banco: <b>${ok}</b></p><p><a href="/api-docs" target="_blank">Abrir documentação Swagger</a></p><button class="btn" id="reset">Restaurar preferências</button></div></div>`;
+ $('#fCfg').onsubmit=e=>{e.preventDefault();localStorage.setItem('ss-cfg',JSON.stringify({empresa:$('#cEmp').value,tema:$('#cTema').value}));applyTheme();toast('Configurações salvas')};
+ $('#reset').onclick=()=>{localStorage.removeItem('ss-cfg');applyTheme();toast('Preferências restauradas');pgCfg()}}
+boot();
+</script></body></html>

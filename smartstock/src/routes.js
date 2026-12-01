@@ -1,0 +1,20 @@
+const r = require('express').Router();
+const s = require('./service');
+const w = fn => (req, res, next) => fn(req, res).catch(next);
+r.post('/auth/login', (req, res) => {
+  const { email, senha } = req.body || {};
+  if (email === 'admin@smartstock.com' && senha === '123456') return res.json({ nome: 'Administrador', email });
+  res.status(401).json({ erro: 'E-mail ou senha incorretos' });
+});
+r.get('/produtos', w(async (q, res) => res.json(await s.listarProdutos(q.query))));
+r.get('/produtos/categorias', w(async (q, res) => res.json(await s.categorias())));
+r.get('/produtos/:id', w(async (q, res) => res.json(await s.obterProduto(q.params.id))));
+r.post('/produtos', w(async (q, res) => res.status(201).json(await s.criarProduto(q.body))));
+r.put('/produtos/:id', w(async (q, res) => res.json(await s.atualizarProduto(q.params.id, q.body))));
+r.delete('/produtos/:id', w(async (q, res) => { await s.excluirProduto(q.params.id); res.status(204).end(); }));
+r.get('/movimentacoes', w(async (q, res) => res.json(await s.listarMovimentacoes(q.query))));
+r.post('/movimentacoes', w(async (q, res) => res.status(201).json(await s.movimentar(q.body))));
+r.get('/dashboard', w(async (q, res) => res.json(await s.dashboard())));
+r.get('/relatorios/resumo', w(async (q, res) => res.json(await s.relatorio())));
+r.post('/ia/perguntar', w(async (q, res) => res.json(await s.perguntarIA(q.body.pergunta))));
+module.exports = r;
